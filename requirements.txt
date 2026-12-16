@@ -1,4 +1,4 @@
-Django==5.2.19
+Django==5.2.20
 django-bootstrap3==26.2
 python-magic==0.4.27
 django-mysql==4.19.0
