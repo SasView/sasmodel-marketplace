@@ -20,8 +20,15 @@ jobs:
         python-version: ['3.12']
 
     steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system libraries
+        # mysqlclient compiles against libmysqlclient; python-magic needs libmagic.
+        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config libmagic1
+
       # MySQL is preinstalled on the runner image (root password "root"). Create
-      # the database and the user that sasmarket/settings.py.example expects.
+      # the database and the user that sasmarket/settings.py.example expects. Start it
+      # after the apt step, which can upgrade the MySQL server and leave it stopped.
       - name: Start MySQL
         run: |
           sudo systemctl start mysql.service
@@ -29,12 +36,6 @@ jobs:
           for host in localhost 127.0.0.1; do
             mysql -uroot -proot -e "CREATE USER 'mysql'@'$host' IDENTIFIED BY 'test'; GRANT ALL PRIVILEGES ON *.* TO 'mysql'@'$host';"
           done
-
-      - uses: actions/checkout@v7
-
-      - name: Install system libraries
-        # mysqlclient compiles against libmysqlclient; python-magic needs libmagic.
-        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config libmagic1
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
