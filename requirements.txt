@@ -1,5 +1,6 @@
 Django==5.2.20
 django-bootstrap3==26.2
+django-static-mathjax==3.2.2.1
 python-magic==0.4.27
 django-mysql==4.19.0
 mysqlclient==2.3.0

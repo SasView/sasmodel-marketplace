@@ -4,19 +4,7 @@
 {% block title %}{% if category %}{{ category.name }}{% else %}All Models{% endif %} | {% endblock title %}
 
 {% block head %}
-<script type="text/javascript" async
-  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-MML-AM_CHTML">
-</script>
-<script type="text/javascript">
-    window.MathJax = ({
-        elements: ["model-desc"],
-        tex2jax: {
-            // Dislay all LaTeX as inline
-            inlineMath: [ ['$', '$'], [ "\\(", "\\)" ], [ "\\[", "\\]" ], [ "$$", "$$" ] ],
-            processEscapes: true
-        }
-    });
-</script>
+{% include 'marketplace/mathjax.html' with inline_only=True %}
 {% endblock head %}
 
 {% block content %}
@@ -54,7 +42,7 @@
             {% for model in models %}
             <tr>
                 <td class="model-name"><a href="{% url 'detail' model.id %}">{{ model.name }}</a></td>
-                <td>{{ model.description_truncated }}</td>
+                <td class="model-desc">{{ model.description_truncated }}</td>
                 <td>{{ model.category|default_if_none:"None" }}</td>
                 <td class="model-date">{{ model.upload_date|date:"d M Y" }}</td>
                 <td><a href="{% url 'profile' user_id=model.owner.id %}">{{ model.owner.username }}</a></td>

@@ -4,26 +4,11 @@
 {% block title %}{{ model.name }} | {% endblock title %}
 
 {% block head %}
-<script type="text/javascript" async
-  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-MML-AM_CHTML">
-</script>
+{% include 'marketplace/mathjax.html' %}
 <script type="text/javascript">
     $(function() {
         $('[data-toggle="tooltip"]').tooltip()
     })
-    window.MathJax = ({
-        elements: ["model-desc"],
-        tex2jax: {
-            inlineMath: [ ['$', '$'], [ "\\(", "\\)" ] ],
-            processEscapes: true
-        },
-        asciimath2jax: {
-            delimiters: [],
-        },
-        CommonHTML: { linebreaks: { automatic: true } },
-        "HTML-CSS": { linebreaks: { automatic: true } },
-        SVG: { linebreaks: { automatic: true } }
-    });
 </script>
 {% if model.example_data_json != "[]" %}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.bundle.min.js"></script>

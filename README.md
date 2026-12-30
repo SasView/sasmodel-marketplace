@@ -87,6 +87,10 @@ Both sites run on the same host, each from its own checkout and virtual environm
 - **Changes take effect only after `systemctl restart`.** The units have no reload action, and with
   `DEBUG = False` Django caches templates too.
 - After adding or changing static files, run `python manage.py collectstatic` in the checkout.
+- MathJax 3.2.2 is served locally by the pinned `django-static-mathjax` package.
+  For existing sites, install the updated requirements, add `'mathjax'` to
+  `INSTALLED_APPS` in `sasmarket/settings.py` as in the example, then run
+  `python manage.py collectstatic` before restarting the service.
 - The bundled SasView models (`in_library`) come from `upload_sasmodels.py`, run against a
   `sasmodels` checkout named by `SASMODELS_DIR`. It adds new models and updates any whose
   description, category or file contents changed; it never deletes a model, and only reports

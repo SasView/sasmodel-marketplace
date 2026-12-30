@@ -27,6 +27,12 @@ body {
     min-width: 105px;
 }
 
+#model-desc mjx-container[display="true"] {
+    overflow-x: auto;
+    padding: 0.25em 0;
+    margin: 0.75em 0;
+}
+
 .pagination-container {
     text-align: center;
     padding: 5px;

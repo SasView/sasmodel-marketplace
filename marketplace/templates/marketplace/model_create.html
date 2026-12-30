@@ -4,24 +4,7 @@
 {% block title %}Upload a Model | {% endblock title %}
 
 {% block head %}
-<script type="text/javascript" async
-  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-MML-AM_CHTML">
-</script>
-<script type="text/javascript">
-    window.MathJax = ({
-        elements: ["model-desc"],
-        tex2jax: {
-            inlineMath: [ ['$', '$'], [ "\\(", "\\)" ] ],
-            processEscapes: true
-        },
-        asciimath2jax: {
-            delimiters: [],
-        },
-        CommonHTML: { linebreaks: { automatic: true } },
-        "HTML-CSS": { linebreaks: { automatic: true } },
-        SVG: { linebreaks: { automatic: true } }
-    });
-</script>
+{% include 'marketplace/mathjax.html' %}
 {% endblock head %}
 
 {% block content %}
@@ -37,26 +20,6 @@
     {% endbuttons %}
 </form>
 
-<div id="preview" style="display: none;">
-    <h2>Preview:</h2>
-    <div class="well">
-        <h3 id="model-name"></h1>
-        <p id="model-desc" style="white-space: pre-wrap;"></p>
-    </div>
-</div>
-
-<script type="text/javascript">
-    $('#preview').hide();
-    $('#preview-btn').click(function(event) {
-        var modelName = $('#id_name').val();
-        var modelDesc = $('#id_description').val();
-
-        $('#model-name').text(modelName);
-        $('#model-desc').text(modelDesc);
-        $('#preview').show();
-
-        MathJax.Hub.Queue(["Typeset",MathJax.Hub]);
-    });
-</script>
+{% include 'marketplace/model_preview.html' %}
 
 {% endblock content %}
