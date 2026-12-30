@@ -12,6 +12,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.db import transaction
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 from .forms import SignupForm
@@ -168,10 +169,19 @@ def vote(request, model_id):
     if value is None:
         return HttpResponseBadRequest("Invalid request. 'vote' must be 'up' or 'down'")
 
-    # One row per user and model; the score is recounted from the votes on save
-    Vote.objects.update_or_create(user=request.user, model=model,
-        defaults={'value': value})
-    messages.success(request, "Vote successful.")
+    # Lock the vote while comparing and changing it. Saving recounts the score.
+    with transaction.atomic():
+        user_vote, created = Vote.objects.select_for_update().get_or_create(
+            user=request.user, model=model, defaults={'value': value})
+        changed = user_vote.value != value
+        if changed:
+            user_vote.value = value
+            user_vote.save(update_fields=['value'])
+
+    if created or changed:
+        messages.success(request, "Vote successful.")
+    else:
+        messages.info(request, "Your vote was already recorded.")
     return redirect('detail', model_id=model_id)
 
 

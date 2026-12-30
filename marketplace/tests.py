@@ -583,19 +583,38 @@ class VoteTests(TestCase):
 
         response = self.client.post(reverse('vote', kwargs={ 'model_id': model.id }),
             { 'vote': 'down' }, follow=True)
+        self.assertContains(response, "Vote successful.")
+        self.assertNotContains(response, "Your vote was already recorded.")
         model.refresh_from_db()
         self.assertEqual(model.score, -1)
         self.assertEqual(Vote.objects.filter(model=model).count(), 1)
 
     def test_repeated_vote_counts_once(self):
+        create_user(sign_in=True, client=self.client)
+        for direction, value in (('up', 1), ('down', -1)):
+            with self.subTest(direction=direction):
+                model = create_model()
+                url = reverse('vote', kwargs={ 'model_id': model.id })
+                response = self.client.post(url, { 'vote': direction }, follow=True)
+                self.assertContains(response, "Vote successful.")
+
+                response = self.client.post(url, { 'vote': direction }, follow=True)
+                self.assertContains(response, "Your vote was already recorded.")
+                self.assertNotContains(response, "Vote successful.")
+                model.refresh_from_db()
+                self.assertEqual(model.score, value)
+
+    def test_same_vote_by_another_user_is_new(self):
         model = create_model()
+        Vote.objects.create(model=model, user=create_user(), value=1)
         create_user(sign_in=True, client=self.client)
         url = reverse('vote', kwargs={ 'model_id': model.id })
 
-        for i in range(3):
-            self.client.post(url, { 'vote': 'up' })
+        response = self.client.post(url, { 'vote': 'up' }, follow=True)
+        self.assertContains(response, "Vote successful.")
+        self.assertNotContains(response, "Your vote was already recorded.")
         model.refresh_from_db()
-        self.assertEqual(model.score, 1)
+        self.assertEqual(model.score, 2)
 
     def test_invalid_vote_changes_nothing(self):
         # An invalid vote used to undo the user's previous vote and then fail,
