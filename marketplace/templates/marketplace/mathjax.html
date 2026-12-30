@@ -1,0 +1,19 @@
+{% load static %}
+<script>
+    window.MathJax = {
+        loader: {load: ['ui/safe']},
+        startup: {elements: ['#model-desc', '.model-desc']},
+        tex: {
+            {% if inline_only %}
+            // Keep display formulas inline in lists of model descriptions.
+            inlineMath: [['$', '$'], ['\\(', '\\)'], ['\\[', '\\]'], ['$$', '$$']],
+            displayMath: [],
+            {% else %}
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            {% endif %}
+            processEscapes: true
+        }
+    };
+</script>
+<script defer src="{% static 'mathjax/es5/tex-mml-chtml.js' %}"></script>

@@ -1,0 +1,33 @@
+<div id="preview" style="display: none;">
+    <h2>Preview:</h2>
+    <div class="well">
+        <h3 id="model-name"></h3>
+        <p id="model-desc" style="white-space: pre-wrap;"></p>
+    </div>
+</div>
+
+<script>
+    $(function() {
+        const description = document.getElementById('model-desc');
+        // Keep plain text previews available if MathJax fails to load.
+        const startup = MathJax.startup.promise;
+        let canTypeset = Boolean(startup);
+        let ready = Promise.resolve(startup).catch(function() {
+            canTypeset = false;
+        });
+        $('#preview-btn').click(function() {
+            const name = $('#id_name').val();
+            const text = $('#id_description').val();
+            // Finish any earlier preview before replacing its math.
+            ready = ready.then(function() {
+                if (canTypeset) MathJax.typesetClear([description]);
+                $('#model-name').text(name);
+                description.textContent = text;
+                $('#preview').show();
+                if (canTypeset) return MathJax.typesetPromise([description]);
+            }).catch(function(error) {
+                console.error('Could not typeset the model preview', error);
+            });
+        });
+    });
+</script>

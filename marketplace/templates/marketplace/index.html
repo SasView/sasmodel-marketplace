@@ -1,22 +1,6 @@
 {% extends 'marketplace/base.html' %}
 {% load bootstrap3 %}
 
-{% block head %}
-<script type="text/javascript" async
-  src="https://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-MML-AM_CHTML">
-</script>
-<script type="text/javascript">
-    window.MathJax = ({
-        elements: ["model-desc"],
-        tex2jax: {
-            // Dislay all LaTeX as inline
-            inlineMath: [ ['$', '$'], [ "\\(", "\\)" ], [ "\\[", "\\]" ], [ "$$", "$$" ] ],
-            processEscapes: true
-        }
-    });
-</script>
-{% endblock head %}
-
 {% block content %}
 
 <div class="row">

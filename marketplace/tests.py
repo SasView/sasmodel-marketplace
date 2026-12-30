@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 from marketplace.models import SasviewModel, ModelFile, Comment, Category, Vote
 from marketplace.forms import SasviewModelForm
 from marketplace.templatetags import deploy_info
@@ -60,6 +62,42 @@ def create_comment(user=None, model=None, content="This is a comment", commit=Tr
     if commit:
         comment.save()
     return comment
+
+
+class MathJaxTests(TestCase):
+    def test_home_page_does_not_load_mathjax(self):
+        response = self.client.get(reverse('index'))
+        self.assertNotContains(response, 'mathjax')
+        self.assertNotContains(response, 'MathJax')
+
+    def test_model_pages_load_local_mathjax(self):
+        owner = create_user(sign_in=True, client=self.client)
+        model = create_model(user=owner, desc=r"Inline $x$ and display \[y\]")
+        script = 'mathjax/es5/tex-mml-chtml.js'
+        pages = [
+            reverse('view_category'),
+            reverse('search') + '?query=Inline',
+            reverse('detail', args=[model.id]),
+            reverse('create'),
+            reverse('edit', args=[model.id]),
+        ]
+        for url in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, static(script), count=1)
+                self.assertNotContains(response, 'cdn.mathjax.org')
+                self.assertNotContains(response, 'MathJax.Hub')
+        self.assertTrue(finders.find(script))
+        self.assertTrue(finders.find('mathjax/es5/ui/safe.js'))
+
+    def test_previews_clear_previous_math_before_typesetting(self):
+        owner = create_user(sign_in=True, client=self.client)
+        model = create_model(user=owner)
+        for url in [reverse('create'), reverse('edit', args=[model.id])]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'MathJax.typesetClear')
+                self.assertContains(response, 'MathJax.typesetPromise')
 
 
 class SasviewModelTests(TestCase):
